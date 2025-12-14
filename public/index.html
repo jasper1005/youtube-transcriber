@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Transcription Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            color: #667eea;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .url-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .url-item input {
+            flex: 1;
+        }
+        
+        .url-number {
+            width: 30px;
+            height: 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-add {
+            width: 100%;
+            background: #f8f9fa;
+            color: #667eea;
+            border: 2px dashed #667eea;
+            margin-top: 10px;
+        }
+        
+        .btn-add:hover {
+            background: #f0f1ff;
+        }
+        
+        .btn-remove {
+            width: 36px;
+            height: 36px;
+            background: #ff4757;
+            color: white;
+            border-radius: 8px;
+            font-size: 18px;
+            padding: 0;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-remove:hover {
+            background: #ee5a6f;
+        }
+        
+        .btn-download {
+            background: #28a745;
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .btn-download:hover {
+            background: #218838;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .progress-section {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .progress-section.show {
+            display: block;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .progress-logs {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .log-entry.info {
+            color: #0c5460;
+        }
+        
+        .log-entry.success {
+            color: #155724;
+            font-weight: 600;
+        }
+        
+        .log-entry.error {
+            color: #721c24;
+            font-weight: 600;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .info-box strong {
+            color: #333;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 YouTube Transcription Tool</h1>
+        <p class="subtitle">Transcribe YouTube videos to text using AssemblyAI</p>
+        
+        <!-- API Key Section -->
+        <div class="section">
+            <div class="section-title">
+                🔑 API Configuration
+            </div>
+            <div class="input-group">
+                <label for="apiKey">AssemblyAI API Key</label>
+                <input 
+                    type="password" 
+                    id="apiKey" 
+                    placeholder="Enter your AssemblyAI API key"
+                >
+            </div>
+        </div>
+        
+        <!-- YouTube URLs Section -->
+        <div class="section">
+            <div class="section-title">
+                🎥 YouTube URLs
+            </div>
+            <div id="urlsContainer">
+                <!-- URL inputs will be added here -->
+            </div>
+            <button class="btn btn-add" onclick="addUrlInput()">
+                ➕ Add YouTube URL
+            </button>
+        </div>
+        
+        <!-- Actions -->
+        <div class="actions">
+            <button class="btn btn-primary" id="startBtn" onclick="startTranscription()">
+                🚀 Start Transcription
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm()">
+                🔄 Reset
+            </button>
+        </div>
+        
+        <!-- Progress Section -->
+        <div id="progressSection" class="progress-section">
+            <div class="section-title">
+                📊 Progress
+            </div>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill">0%</div>
+            </div>
+            <div id="progressLogs" class="progress-logs">
+                <!-- Logs will appear here -->
+            </div>
+            <button id="downloadBtn" class="btn btn-download" style="display: none;" onclick="downloadResults()">
+                📥 Download Transcripts (ZIP)
+            </button>
+        </div>
+        
+        <!-- Info Box -->
+        <div class="info-box">
+            <strong>📝 How to use:</strong><br>
+            1. Enter your AssemblyAI API key<br>
+            2. Add YouTube video URLs (click + to add more)<br>
+            3. Click "Start Transcription"<br>
+            4. Wait for processing (watch the progress)<br>
+            5. Download the ZIP file with all transcripts<br>
+            <br>
+            <strong>⚠️ Requirements:</strong><br>
+            - Backend server must be running (node transcribe.js)<br>
+            - yt-dlp must be installed<br>
+            - Valid AssemblyAI API key
+        </div>
+    </div>
+
+    <script>
+        let urlCount = 0;
+        let downloadUrl = null;
+
+        // Initialize with one URL input
+        window.onload = function() {
+            addUrlInput();
+        };
+
+        function addUrlInput() {
+            urlCount++;
+            const container = document.getElementById('urlsContainer');
+            
+            const urlItem = document.createElement('div');
+            urlItem.className = 'url-item';
+            urlItem.id = `url-${urlCount}`;
+            
+            urlItem.innerHTML = `
+                <div class="url-number">${urlCount}</div>
+                <input 
+                    type="text" 
+                    placeholder="https://www.youtube.com/watch?v=..." 
+                    data-url-id="${urlCount}"
+                >
+                ${urlCount > 1 ? `<button class="btn btn-remove" onclick="removeUrlInput(${urlCount})">×</button>` : ''}
+            `;
+            
+            container.appendChild(urlItem);
+        }
+
+        function removeUrlInput(id) {
+            const element = document.getElementById(`url-${id}`);
+            if (element) {
+                element.remove();
+            }
+            
+            // Renumber remaining URLs
+            const urlItems = document.querySelectorAll('.url-item');
+            urlItems.forEach((item, index) => {
+                const number = item.querySelector('.url-number');
+                if (number) {
+                    number.textContent = index + 1;
+                }
+            });
+        }
+
+        function getUrls() {
+            const inputs = document.querySelectorAll('#urlsContainer input[type="text"]');
+            const urls = [];
+            
+            inputs.forEach(input => {
+                const url = input.value.trim();
+                if (url) {
+                    urls.push(url);
+                }
+            });
+            
+            return urls;
+        }
+
+        function addLog(message, type = 'info') {
+            const logsContainer = document.getElementById('progressLogs');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logsContainer.appendChild(logEntry);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        function updateProgress(current, total) {
+            const percentage = Math.round((current / total) * 100);
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = percentage + '%';
+            progressFill.textContent = percentage + '%';
+        }
+
+        function validateForm() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const urls = getUrls();
+            
+            if (!apiKey) {
+                alert('❌ Please enter your AssemblyAI API key');
+                return false;
+            }
+            
+            if (urls.length === 0) {
+                alert('❌ Please add at least one YouTube URL');
+                return false;
+            }
+            
+            // Basic URL validation
+            const invalidUrls = urls.filter(url => {
+                return !url.includes('youtube.com') && !url.includes('youtu.be');
+            });
+            
+            if (invalidUrls.length > 0) {
+                alert('❌ Please enter valid YouTube URLs');
+                return false;
+            }
+            
+            return true;
+        }
+
+        async function startTranscription() {
+            if (!validateForm()) {
+                return;
+            }
+            
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const urls = getUrls();
+            
+            // Show progress section
+            document.getElementById('progressSection').classList.add('show');
+            document.getElementById('progressLogs').innerHTML = '';
+            document.getElementById('downloadBtn').style.display = 'none';
+            document.getElementById('startBtn').disabled = true;
+            updateProgress(0, urls.length);
+            
+            addLog(`Starting batch processing: ${urls.length} videos`, 'info');
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/transcribe', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ apiKey, urls })
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const text = decoder.decode(value);
+                    const lines = text.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const data = JSON.parse(line.slice(6));
+                            
+                            if (data.status === 'progress') {
+                                updateProgress(data.current, data.total);
+                            }
+                            
+                            if (data.message) {
+                                const logType = data.status === 'error' ? 'error' : 
+                                              data.status === 'success' ? 'success' : 'info';
+                                addLog(data.message, logType);
+                            }
+                            
+                            if (data.status === 'complete') {
+                                downloadUrl = data.downloadUrl;
+                                document.getElementById('downloadBtn').style.display = 'block';
+                                addLog('🎉 All transcriptions complete!', 'success');
+                            }
+                        }
+                    }
+                }
+                
+            } catch (error) {
+                addLog(`❌ Error: ${error.message}`, 'error');
+            } finally {
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+
+        function downloadResults() {
+            if (downloadUrl) {
+                window.location.href = `http://localhost:3000${downloadUrl}`;
+                addLog('📥 Downloading ZIP file...', 'success');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('apiKey').value = '';
+            document.getElementById('urlsContainer').innerHTML = '';
+            document.getElementById('progressSection').classList.remove('show');
+            document.getElementById('progressLogs').innerHTML = '';
+            document.getElementById('downloadBtn').style.display = 'none';
+            downloadUrl = null;
+            urlCount = 0;
+            addUrlInput();
+        }
+    </script>
+</body>
+</html>
